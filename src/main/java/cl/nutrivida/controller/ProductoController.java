@@ -4,6 +4,7 @@ import cl.nutrivida.model.Producto;
 import cl.nutrivida.service.ProductoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,5 +45,11 @@ public class ProductoController {
     public Producto actualizar(@PathVariable("codigo") String codigo,
                                @Valid @RequestBody Producto producto) {
         return productos.actualizar(codigo, producto);
+    }
+
+    @DeleteMapping("/{codigo}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminar(@PathVariable("codigo") String codigo) {
+        productos.eliminar(codigo);
     }
 }

@@ -43,6 +43,7 @@ public class ProductoService {
         entityManager.persist(nuevo);
         return nuevo;
     }
+
     public Producto actualizar(String codigo, Producto cambios) {
         Producto actual = buscar(codigo);
         cambios.normalizar();
@@ -53,5 +54,9 @@ public class ProductoService {
         }
 
         return productos.save(cambios);
+    }
+
+    public void eliminar(String codigo) {
+        productos.delete(buscar(codigo));
     }
 }
