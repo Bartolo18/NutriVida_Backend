@@ -43,4 +43,15 @@ public class ProductoService {
         entityManager.persist(nuevo);
         return nuevo;
     }
+    public Producto actualizar(String codigo, Producto cambios) {
+        Producto actual = buscar(codigo);
+        cambios.normalizar();
+
+        if (!actual.codigo.equals(cambios.codigo)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "El código no se puede cambiar");
+        }
+
+        return productos.save(cambios);
+    }
 }
