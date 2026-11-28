@@ -20,4 +20,10 @@ public class SolicitudController {
     public DetalleSolicitud crear(@Valid @RequestBody NuevaSolicitud datos) {
         return solicitudes.registrar(datos);
     }
+
+    @GetMapping
+    public List<DetalleSolicitud> listar() { return solicitudes.listar(); }
+
+    @GetMapping("/{id}")
+    public DetalleSolicitud buscar(@PathVariable Long id) { return solicitudes.buscar(id); }
 }

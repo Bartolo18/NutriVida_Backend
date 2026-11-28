@@ -34,4 +34,14 @@ public class SolicitudService {
         solicitud.jornada = datos.jornada();
         return DetalleSolicitud.de(solicitudes.save(solicitud));
     }
+
+    public List<DetalleSolicitud> listar() {
+        return solicitudes.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
+                .map(DetalleSolicitud::de).toList();
+    }
+
+    public DetalleSolicitud buscar(Long id) {
+        return solicitudes.findById(id).map(DetalleSolicitud::de)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Solicitud inexistente"));
+    }
 }
