@@ -2,6 +2,7 @@ package cl.nutrivida.controller;
 
 import cl.nutrivida.dto.AuthResponse;
 import cl.nutrivida.dto.LoginRequest;
+import cl.nutrivida.dto.RefreshRequest;
 import cl.nutrivida.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,5 +26,18 @@ public class AuthController {
     @Operation(summary = "Iniciar sesión y obtener tokens")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request.username(), request.password());
+    }
+
+    @PostMapping("/refresh")
+    @Operation(summary = "Renovar el token de acceso usando el refresh token")
+    public AuthResponse renovar(@Valid @RequestBody RefreshRequest request) {
+        return authService.renovar(request.refreshToken());
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "Cerrar sesión (invalida el refresh token)")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshRequest request) {
+        authService.logout(request.refreshToken());
+        return ResponseEntity.noContent().build();
     }
 }

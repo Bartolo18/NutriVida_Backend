@@ -48,6 +48,24 @@ public class AuthService {
         return emitirTokens(usuario);
     }
 
+    // Renovación con rotación: el refresh token usado se elimina y se entrega uno nuevo.
+    // noRollbackFor: si el token expiró, igual se confirma su eliminación antes de responder 401.
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public AuthResponse renovar(String refreshToken) {
+        RefreshToken actual = refreshTokenRepository.findByToken(refreshToken)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token inválido"));
+        refreshTokenRepository.delete(actual);
+        if (actual.getExpiraEn().isBefore(Instant.now())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token expirado");
+        }
+        return emitirTokens(actual.getUsuario());
+    }
+
+    @Transactional
+    public void logout(String refreshToken) {
+        refreshTokenRepository.findByToken(refreshToken).ifPresent(refreshTokenRepository::delete);
+    }
+
     private AuthResponse emitirTokens(Usuario usuario) {
         String accessToken = tokenService.generarAccessToken(usuario);
         RefreshToken refresh = refreshTokenRepository.save(new RefreshToken(
