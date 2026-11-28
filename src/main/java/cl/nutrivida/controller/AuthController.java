@@ -1,0 +1,29 @@
+package cl.nutrivida.controller;
+
+import cl.nutrivida.dto.AuthResponse;
+import cl.nutrivida.dto.LoginRequest;
+import cl.nutrivida.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+@Tag(name = "Autenticación", description = "Login, registro, renovación y cierre de sesión")
+public class AuthController {
+
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "Iniciar sesión y obtener tokens")
+    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request.username(), request.password());
+    }
+}
