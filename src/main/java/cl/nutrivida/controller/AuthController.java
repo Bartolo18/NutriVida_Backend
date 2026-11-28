@@ -3,6 +3,7 @@ package cl.nutrivida.controller;
 import cl.nutrivida.dto.AuthResponse;
 import cl.nutrivida.dto.LoginRequest;
 import cl.nutrivida.dto.RefreshRequest;
+import cl.nutrivida.dto.RegistroRequest;
 import cl.nutrivida.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,6 +27,13 @@ public class AuthController {
     @Operation(summary = "Iniciar sesión y obtener tokens")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request.username(), request.password());
+    }
+
+    @PostMapping("/register")
+    @Operation(summary = "Registrar un usuario con rol CLIENTE")
+    public ResponseEntity<AuthResponse> registrar(@Valid @RequestBody RegistroRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(authService.registrar(request.username(), request.password()));
     }
 
     @PostMapping("/refresh")

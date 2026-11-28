@@ -48,6 +48,19 @@ public class AuthService {
         return emitirTokens(usuario);
     }
 
+    @Transactional
+    public AuthResponse registrar(String username, String password) {
+        username = username.trim().toLowerCase(java.util.Locale.ROOT);
+        if (usuarioRepository.existsByUsername(username)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El nombre de usuario ya existe");
+        }
+        Usuario usuario = usuarioRepository.save(
+                new Usuario(username, passwordEncoder.encode(password), Rol.Cliente));
+        usuario.setNombre(username.substring(0, username.indexOf('@')));
+        usuario.setApellidos("");
+        return emitirTokens(usuario);
+    }
+
     // Renovación con rotación: el refresh token usado se elimina y se entrega uno nuevo.
     // noRollbackFor: si el token expiró, igual se confirma su eliminación antes de responder 401.
     @Transactional(noRollbackFor = ResponseStatusException.class)
