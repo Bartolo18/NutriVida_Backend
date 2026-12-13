@@ -44,6 +44,22 @@ public class Producto {
     @Size(max = 250)
     public String alt;
 
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public int getStock() {
+        return stock;
+    }
+
+    public void setStock(int stock) {
+        this.stock = stock;
+    }
+
     public void normalizar() {
         codigo = codigo.toUpperCase(Locale.ROOT);
         nombre = nombre.trim();

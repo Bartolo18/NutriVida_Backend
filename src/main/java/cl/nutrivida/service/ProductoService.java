@@ -2,6 +2,7 @@ package cl.nutrivida.service;
 
 import cl.nutrivida.model.Producto;
 import cl.nutrivida.repository.ProductoRepository;
+import cl.nutrivida.repository.SolicitudRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -17,10 +18,12 @@ import java.util.Locale;
 public class ProductoService {
     private final ProductoRepository productos;
     private final EntityManager entityManager;
+    private final SolicitudRepository solicitudes;
 
-    public ProductoService(ProductoRepository productos, EntityManager entityManager) {
+    public ProductoService(ProductoRepository productos, EntityManager entityManager, SolicitudRepository solicitudes) {
         this.productos = productos;
         this.entityManager = entityManager;
+        this.solicitudes = solicitudes;
     }
 
     public List<Producto> listar() {
@@ -45,7 +48,7 @@ public class ProductoService {
     }
 
     public Producto actualizar(String codigo, Producto cambios) {
-        Producto actual = buscar(codigo);
+        Producto actual = buscarParaCupos(codigo);
         cambios.normalizar();
 
         if (!actual.codigo.equals(cambios.codigo)) {
@@ -57,6 +60,15 @@ public class ProductoService {
     }
 
     public void eliminar(String codigo) {
-        productos.delete(buscar(codigo));
+        Producto producto = buscarParaCupos(codigo);
+        if (solicitudes.existsByProducto_CodigoAndCupoReservadoTrue(producto.codigo)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El producto aún tiene reservas vigentes");
+        }
+        productos.delete(producto);
+    }
+
+    public Producto buscarParaCupos(String codigo) {
+        return productos.buscarConBloqueo(codigo.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto inexistente"));
     }
 }
