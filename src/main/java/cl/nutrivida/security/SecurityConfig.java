@@ -30,13 +30,18 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 // Rutas públicas
-                .requestMatchers("/api/v1/auth/**", "/error").permitAll()
+                .requestMatchers("/error").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register",
+                        "/api/v1/auth/refresh", "/api/v1/auth/logout").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/productos/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/solicitudes").permitAll()
                 .requestMatchers("/api/v1/productos/**", "/api/v1/usuarios/**").hasRole("Administrador")
+                .requestMatchers(HttpMethod.GET, "/api/v1/solicitudes/mias", "/api/v1/solicitudes/mias/**").hasRole("Cliente")
                 .requestMatchers(HttpMethod.GET, "/api/v1/solicitudes/**").hasAnyRole("Administrador", "Vendedor")
+                .requestMatchers("/api/v1/solicitudes/**").hasRole("Administrador")
                 .anyRequest().denyAll())
             // Valida el JWT de cada petición y obtiene los roles del claim "roles"
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
