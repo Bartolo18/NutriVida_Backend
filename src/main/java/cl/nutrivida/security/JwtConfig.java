@@ -52,7 +52,9 @@ public class JwtConfig {
                 .build();
         OAuth2TokenValidator<Jwt> cuentaVigente = jwt -> {
             boolean vigente = usuarios.findByUsername(jwt.getSubject())
-                    .map(usuario -> usuario.getRevision().equals(jwt.getClaimAsString("revision")))
+                    .map(usuario -> usuario.isActivo() && java.util.Objects.equals(
+                            usuario.getRevision(), jwt.getClaimAsString("revision"))
+                            && jwt.hasClaim("revision"))
                     .orElse(false);
             return vigente ? OAuth2TokenValidatorResult.success()
                     : OAuth2TokenValidatorResult.failure(

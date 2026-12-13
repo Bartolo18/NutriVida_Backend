@@ -28,6 +28,15 @@ public class UsuarioService {
         return usuarios.findAll().stream().map(VistaUsuario::de).toList();
     }
 
+    public VistaUsuario buscar(Long id) {
+        return VistaUsuario.de(obtener(id));
+    }
+
+    public VistaUsuario cuentaActual(String username) {
+        return usuarios.findByUsername(username).filter(Usuario::isActivo).map(VistaUsuario::de)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sesión no válida"));
+    }
+
     public VistaUsuario crear(DatosUsuario datos) {
         if (datos.clave() == null || datos.clave().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se requiere una contraseña");
@@ -36,8 +45,7 @@ public class UsuarioService {
     }
 
     public VistaUsuario editar(Long id, DatosUsuario datos, String quienEdita) {
-        Usuario usuario = usuarios.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario inexistente"));
+        Usuario usuario = obtener(id);
         boolean cambiaAcceso = !usuario.getUsername().equalsIgnoreCase(datos.correo())
                 || usuario.getRol() != datos.perfil() || datos.clave() != null;
         if (cambiaAcceso && usuario.getUsername().equals(quienEdita)) {
@@ -48,6 +56,23 @@ public class UsuarioService {
             tokens.deleteByUsuario(usuario);
         }
         return guardar(usuario, datos);
+    }
+
+    public void desactivar(Long id, String quienDesactiva) {
+        Usuario usuario = obtener(id);
+        if (usuario.getUsername().equals(quienDesactiva)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No puedes desactivar tu propia cuenta");
+        }
+        if (usuario.isActivo()) {
+            usuario.desactivar();
+            usuario.cambiarRevision();
+            tokens.deleteByUsuario(usuario);
+        }
+    }
+
+    private Usuario obtener(Long id) {
+        return usuarios.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario inexistente"));
     }
 
     private VistaUsuario guardar(Usuario usuario, DatosUsuario datos) {

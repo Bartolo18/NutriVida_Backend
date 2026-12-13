@@ -42,6 +42,7 @@ public class AuthService {
     @Transactional
     public AuthResponse login(String username, String password) {
         Usuario usuario = usuarioRepository.findByUsername(username.trim().toLowerCase(java.util.Locale.ROOT))
+                .filter(Usuario::isActivo)
                 .filter(u -> passwordEncoder.matches(password, u.getPassword()))
                 // Mismo mensaje si falla el usuario o la contraseña: no revela cuál existe
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos"));
@@ -68,8 +69,8 @@ public class AuthService {
         RefreshToken actual = refreshTokenRepository.findByToken(refreshToken)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token inválido"));
         refreshTokenRepository.delete(actual);
-        if (actual.getExpiraEn().isBefore(Instant.now())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token expirado");
+        if (actual.getExpiraEn().isBefore(Instant.now()) || !actual.getUsuario().isActivo()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token inválido o expirado");
         }
         return emitirTokens(actual.getUsuario());
     }
