@@ -1,6 +1,6 @@
 # Backend de NutriVida
 
-Esta API conecta la página de NutriVida en React con la base de datos H2. Permite consultar y administrar el catálogo, iniciar sesión por perfil y registrar solicitudes de atención que quedan pendientes de confirmación.
+Esta API conecta la página de NutriVida en React con la base de datos H2. Permite administrar productos, cuentas y solicitudes, e iniciar sesión por perfil. Una solicitud reserva un cupo y queda pendiente hasta que el administrador la revise.
 
 Proyecto de Bárbara Tolorza y Christopher Villa para Desarrollo Fullstack II (DSY1104), Grupo 7. [Ver el proyecto en React](https://github.com/Bartolo18/NutriVida_React)
 
@@ -20,7 +20,7 @@ La primera ejecución necesita internet para descargar las dependencias. Cuando 
 2. Despliega **GET /api/v1/productos**, pulsa **Try it out** y luego **Execute**.
 3. En **Server response** verás el código **200** y la lista de atenciones en formato JSON.
 
-Para usar la página web, deja el backend en ejecución e inicia el [proyecto React](https://github.com/Bartolo18/NutriVida_React#cómo-abrir-el-proyecto-en-windows) en una segunda terminal.
+Para usar la página web, deja el backend en ejecución y abre la carpeta del ZIP de React del examen en una segunda terminal.
 
 ## Cómo ejecutar las pruebas
 
@@ -30,4 +30,4 @@ En PowerShell, desde la misma carpeta del backend, ejecuta:
 .\mvnw.cmd test
 ```
 
-Las cinco pruebas de integración usan una base H2 en memoria. Cubren el catálogo, las solicitudes, los permisos por perfil y la renovación y el cierre de sesión. Al finalizar correctamente, Maven muestra `BUILD SUCCESS`.
+Las 13 pruebas usan JUnit y H2 en memoria. Cubren el CRUD, los permisos por perfil, los cupos y los estados de solicitud, y la renovación y el cierre de sesión. Al finalizar correctamente, Maven muestra `BUILD SUCCESS`.
