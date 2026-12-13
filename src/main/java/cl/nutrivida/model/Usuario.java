@@ -23,7 +23,11 @@ public class Usuario {
     private String nombre;
     private String apellidos;
     private String revision = java.util.UUID.randomUUID().toString();
+    // Las cuentas de la versión anterior tienen null hasta su primera edición.
+    private Boolean activo = true;
 
+    public boolean isActivo() { return !Boolean.FALSE.equals(activo); }
+    public void desactivar() { activo = false; }
     public String getRevision() { return revision; }
     public void cambiarRevision() { revision = java.util.UUID.randomUUID().toString(); }
     public String getNombre() { return nombre; }
