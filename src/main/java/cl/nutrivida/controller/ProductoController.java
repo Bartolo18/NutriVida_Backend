@@ -1,7 +1,9 @@
 package cl.nutrivida.controller;
 
-import cl.nutrivida.model.Producto;
+import cl.nutrivida.dto.ProductoDto;
 import cl.nutrivida.service.ProductoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,6 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/productos")
+@Tag(name = "Productos", description = "Catálogo público y administración de las atenciones")
 public class ProductoController {
     private final ProductoService productos;
 
@@ -26,29 +29,34 @@ public class ProductoController {
     }
 
     @GetMapping
-    public List<Producto> listar() {
-        return productos.listar();
+    @Operation(summary = "Consultar el catálogo", description = "Devuelve los datos públicos y los cupos disponibles.")
+    public List<ProductoDto> listar() {
+        return productos.listar().stream().map(ProductoDto::de).toList();
     }
 
     @GetMapping("/{codigo}")
-    public Producto buscar(@PathVariable("codigo") String codigo) {
-        return productos.buscar(codigo);
+    @Operation(summary = "Consultar un producto por código", description = "Devuelve una atención individual del catálogo.")
+    public ProductoDto buscar(@PathVariable("codigo") String codigo) {
+        return ProductoDto.de(productos.buscar(codigo));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Producto crear(@Valid @RequestBody Producto producto) {
-        return productos.crear(producto);
+    @Operation(summary = "Crear un producto", description = "Solo administradores. Valida código, categoría, precio y cupos.")
+    public ProductoDto crear(@Valid @RequestBody ProductoDto producto) {
+        return ProductoDto.de(productos.crear(producto.aEntidad()));
     }
 
     @PutMapping("/{codigo}")
-    public Producto actualizar(@PathVariable("codigo") String codigo,
-                               @Valid @RequestBody Producto producto) {
-        return productos.actualizar(codigo, producto);
+    @Operation(summary = "Actualizar un producto", description = "Solo administradores. Mantiene el código original.")
+    public ProductoDto actualizar(@PathVariable("codigo") String codigo,
+                                  @Valid @RequestBody ProductoDto producto) {
+        return ProductoDto.de(productos.actualizar(codigo, producto.aEntidad()));
     }
 
     @DeleteMapping("/{codigo}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Eliminar un producto", description = "Solo administradores. El producto debe estar libre de reservas vigentes.")
     public void eliminar(@PathVariable("codigo") String codigo) {
         productos.eliminar(codigo);
     }
